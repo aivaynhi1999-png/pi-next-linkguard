@@ -37,6 +37,12 @@ test('health reports configured', async () => { const r = await get('/api/health
 test('security headers on API and static', async () => {
   const r = await get('/api/health'); assert.match(r.h.get('content-security-policy'), /script-src 'self' https:\/\/sdk\.minepi\.com/); assert.strictEqual(r.h.get('x-content-type-options'), 'nosniff');
 });
+test('/privacy and /privacy-policy return 200 bilingual HTML', async () => {
+  for (const p of ['/privacy', '/privacy/', '/privacy-policy']) {
+    const r = await get(p); assert.strictEqual(r.s, 200, p); assert.match(r.h.get('content-type'), /text\/html/);
+    assert.match(r.t, /Privacy Policy/); assert.match(r.t, /Chính sách quyền riêng tư/); assert.match(r.t, /lang="vi"/);
+  }
+});
 test('check endpoint runs the same core logic', async () => { const r = await post('/api/check', { text: 'm1nepi.com' }); assert.strictEqual(r.s, 200); assert.strictEqual(r.j.level, 'danger'); });
 test('check endpoint validates input', async () => { assert.strictEqual((await post('/api/check', {})).s, 400); assert.strictEqual((await post('/api/check', { text: 'x'.repeat(5001) })).s, 400); });
 test('bad JSON -> 400, oversized body -> 413/connection closed', async () => {
