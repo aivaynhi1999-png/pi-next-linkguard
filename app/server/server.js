@@ -158,10 +158,12 @@ function createServer() {
       res.writeHead(404, Object.assign({ 'Content-Type': 'text/plain; charset=utf-8' }, SEC_HEADERS));
       return res.end('PI_VALIDATION_KEY not set');
     }
-    // Privacy policy for the Developer Console listing: bilingual EN/VI, served from src so it works without a build.
-    if ((req.method === 'GET' || req.method === 'HEAD') && (pathname === '/privacy' || pathname === '/privacy/' || pathname === '/privacy-policy')) {
+    // Privacy policy + Terms of Service for the Developer Console listing: bilingual EN/VI, served from src (no build needed).
+    const legal = { '/privacy': 'privacy-route.html', '/privacy/': 'privacy-route.html', '/privacy-policy': 'privacy-route.html',
+      '/terms': 'terms-route.html', '/terms/': 'terms-route.html', '/terms-of-service': 'terms-route.html' }[pathname];
+    if ((req.method === 'GET' || req.method === 'HEAD') && legal) {
       let html;
-      try { html = fs.readFileSync(path.join(__dirname, '..', 'src', 'privacy-route.html')); }
+      try { html = fs.readFileSync(path.join(__dirname, '..', 'src', legal)); }
       catch (e) { res.writeHead(404, SEC_HEADERS); return res.end('not found'); }
       res.writeHead(200, Object.assign({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, SEC_HEADERS));
       return res.end(req.method === 'HEAD' ? undefined : html);
