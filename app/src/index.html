@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="pi-sandbox" content="__SANDBOX__">
+<title>LinkGuard - check links before you tap</title>
+<meta name="description" content="LinkGuard checks links and messages for phishing that imitates official Pi ecosystem pages, and trains you with a 20-second daily safety quiz.">
+<link rel="stylesheet" href="styles.css">
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+</head>
+<body>
+<header>
+  <h1 data-i18n="title">LinkGuard</h1>
+  <p class="tag" data-i18n="tagline">Check a link or message before you tap it.</p>
+  <div class="bar">
+    <button id="lang" type="button" aria-label="Language">VI</button>
+    <button id="signin" type="button" data-i18n="signin">Sign in with Pi</button>
+    <span id="who" class="who" aria-live="polite"></span>
+  </div>
+</header>
+<main>
+  <section class="card" aria-labelledby="h-check">
+    <h2 id="h-check" data-i18n="checkTitle">Check a link or message</h2>
+    <label for="input" class="sr" data-i18n="checkLabel">Paste a link, email or chat message</label>
+    <textarea id="input" rows="5" maxlength="5000" data-i18n-ph="checkPh" placeholder="Paste a link, email or chat message"></textarea>
+    <div class="row"><button id="check" type="button" class="primary" data-i18n="checkBtn">Check</button>
+      <button id="report" type="button" data-i18n="reportBtn" disabled>Report as scam</button></div>
+    <div id="result" class="result" aria-live="polite"></div>
+  </section>
+  <section class="card" aria-labelledby="h-quiz">
+    <h2 id="h-quiz" data-i18n="quizTitle">Daily 20-second safety quiz</h2>
+    <p id="quiz-q"></p>
+    <div id="quiz-a" class="answers" role="group"></div>
+    <p id="quiz-r" aria-live="polite"></p>
+    <p class="streak"><span data-i18n="streak">Streak</span>: <b id="streak">0</b> · <span data-i18n="best">Best</span>: <b id="best">0</b></p>
+  </section>
+  <section class="card" aria-labelledby="h-top">
+    <h2 id="h-top" data-i18n="topTitle">Domains reported by the community</h2>
+    <ul id="top"></ul>
+    <p class="muted" data-i18n="topNote">Shown only after several verified users report the same domain.</p>
+  </section>
+  <section class="card" aria-labelledby="h-rules">
+    <h2 id="h-rules" data-i18n="rulesTitle">Three rules that stop most scams</h2>
+    <ol>
+      <li data-i18n="r1">Type your wallet passphrase only in the official wallet (wallet.pinet.com) inside Pi Browser. Nobody else ever needs it.</li>
+      <li data-i18n="r2">Official pages live on minepi.com and pinet.com. Look-alike domains, short links and free mail addresses are red flags.</li>
+      <li data-i18n="r3">Nobody can unlock, speed up or "verify" your balance for a fee.</li>
+    </ol>
+  </section>
+  <section class="card support">
+    <button id="support" type="button" data-i18n="supportBtn">Support LinkGuard (0.1 π)</button>
+    <p id="support-r" class="muted" aria-live="polite"></p>
+  </section>
+</main>
+<footer><a href="privacy.html" data-i18n="privacy">Privacy</a> · <span data-i18n="disclaimer">Independent community tool. Not affiliated with the Pi Core Team. Checks are heuristics: when in doubt, do not tap.</span></footer>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

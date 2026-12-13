@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: pi-next-linkguard
+    runtime: node
+    plan: free
+    rootDir: app
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: PI_SANDBOX
+        value: "false"
+      - key: PI_VALIDATION_KEY
+        sync: false
+      - key: PI_API_KEY
+        sync: false

@@ -1,0 +1,13 @@
+{
+  "name": "pi-next-linkguard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LinkGuard: phishing/look-alike link checker + daily safety quiz for Pi ecosystem users.",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "npm --prefix app run build",
+    "start": "npm --prefix app start",
+    "test": "npm --prefix app test"
+  }
+}
