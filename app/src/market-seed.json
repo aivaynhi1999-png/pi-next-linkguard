@@ -1,149 +1,149 @@
 {
- "_note": "DỮ LIỆU MẪU / SAMPLE DATA - người bán và sản phẩm hư cấu để minh họa giao diện Testnet. Không phải người bán thật.",
- "sellers": [
-  {
-   "id": "mau-ba-tu",
-   "sample": true,
-   "displayName": "Bếp Bà Tư (mẫu)",
-   "area": "Tây Ninh",
-   "bio": "Đặc sản nhà làm, đóng gói kỹ. Người bán mẫu để minh họa.",
-   "contact": "Nhắn tin trong Chợ Pi",
-   "links": [],
-   "piVerifiedAt": 1,
-   "uid": "sample-1",
-   "completedOrders": 0
-  },
-  {
-   "id": "mau-ca-phe",
-   "sample": true,
-   "displayName": "Cà Phê Cao Nguyên (mẫu)",
-   "area": "Đắk Lắk",
-   "bio": "Cà phê rang mộc theo mẻ nhỏ. Người bán mẫu.",
-   "contact": "Nhắn tin trong Chợ Pi",
-   "links": [
-    "https://www.facebook.com/caphecaonguyen.mau"
-   ],
-   "piVerifiedAt": 1,
-   "uid": "sample-2",
-   "completedOrders": 0
-  },
-  {
-   "id": "mau-thiet-ke",
-   "sample": true,
-   "displayName": "Studio Mây (mẫu)",
-   "area": "TP.HCM (online)",
-   "bio": "Thiết kế logo, banner, ảnh sản phẩm. Người bán mẫu.",
-   "contact": "Nhắn tin trong Chợ Pi",
-   "links": [
-    "https://www.behance.net/studiomay-mau"
-   ],
-   "piVerifiedAt": 1,
-   "uid": "sample-3",
-   "completedOrders": 0
-  },
-  {
-   "id": "mau-canh-bao",
-   "sample": true,
-   "displayName": "Shop Ví Pi Nhanh (mẫu lừa đảo)",
-   "area": "Không rõ",
-   "bio": "VÍ DỤ CẢNH BÁO: hồ sơ này dẫn link nhái tên miền chính thức nên KHÔNG được huy hiệu.",
-   "contact": "Xác minh tại minepi-wallet.top",
-   "links": [
-    "https://minepi-wallet.top/verify"
-   ],
-   "piVerifiedAt": 1,
-   "uid": "sample-4",
-   "completedOrders": 0
-  }
- ],
- "listings": [
-  {
-   "id": "s1",
-   "sample": true,
-   "sellerId": "mau-ba-tu",
-   "kind": "goods",
-   "category": "food",
-   "title": "Bánh tráng phơi sương Tây Ninh (gói 500g)",
-   "description": "Bánh tráng nhà làm, giao toàn quốc. Sản phẩm mẫu để minh họa luồng thanh toán Testnet.",
-   "price": 1.5,
-   "area": "Tây Ninh"
-  },
-  {
-   "id": "s2",
-   "sample": true,
-   "sellerId": "mau-ba-tu",
-   "kind": "goods",
-   "category": "food",
-   "title": "Muối tôm Tây Ninh (hũ 200g)",
-   "description": "Muối tôm hạt to, vị cay vừa. Sản phẩm mẫu.",
-   "price": 0.8,
-   "area": "Tây Ninh"
-  },
-  {
-   "id": "s3",
-   "sample": true,
-   "sellerId": "mau-ca-phe",
-   "kind": "goods",
-   "category": "food",
-   "title": "Cà phê Robusta rang mộc (500g)",
-   "description": "Rang theo mẻ nhỏ, xay theo yêu cầu. Sản phẩm mẫu.",
-   "price": 2,
-   "area": "Đắk Lắk"
-  },
-  {
-   "id": "s4",
-   "sample": true,
-   "sellerId": "mau-thiet-ke",
-   "kind": "service",
-   "category": "design",
-   "title": "Thiết kế logo cơ bản (2 phương án)",
-   "description": "Bàn giao file PNG và SVG trong 3 ngày, sửa 2 lần. Dịch vụ mẫu.",
-   "price": 5,
-   "area": "Online"
-  },
-  {
-   "id": "s5",
-   "sample": true,
-   "sellerId": "mau-thiet-ke",
-   "kind": "service",
-   "category": "design",
-   "title": "Chụp ảnh sản phẩm nền trắng (10 ảnh)",
-   "description": "Chụp tại studio, chỉnh sáng và tách nền. Dịch vụ mẫu.",
-   "price": 3,
-   "area": "TP.HCM"
-  },
-  {
-   "id": "s6",
-   "sample": true,
-   "sellerId": "mau-thiet-ke",
-   "kind": "service",
-   "category": "learn",
-   "title": "Kèm tiếng Anh giao tiếp online (1 buổi 60 phút)",
-   "description": "Luyện nói theo chủ đề, có bài tập sau buổi học. Dịch vụ mẫu.",
-   "price": 1,
-   "area": "Online"
-  },
-  {
-   "id": "s7",
-   "sample": true,
-   "sellerId": "mau-ca-phe",
-   "kind": "goods",
-   "category": "fashion",
-   "title": "Túi cói đan tay",
-   "description": "Túi cói đan thủ công, kích thước vừa laptop 13 inch. Sản phẩm mẫu.",
-   "price": 2.5,
-   "area": "Đắk Lắk"
-  },
-  {
-   "id": "s8",
-   "sample": true,
-   "sellerId": "mau-canh-bao",
-   "kind": "goods",
-   "category": "home",
-   "title": "Bộ hộp đựng thực phẩm (ví dụ hồ sơ chưa xác minh)",
-   "description": "Tin mẫu của hồ sơ KHÔNG đạt huy hiệu, để bạn thấy cảnh báo khi xem người bán.",
-   "price": 0.5,
-   "area": "Không rõ"
-  }
- ]
+  "_note": "DỮ LIỆU MẪU / SAMPLE DATA - hồ sơ và tin thử hư cấu để minh họa Sandbox thử luồng Pi SDK trên Testnet. Không phải người bán thật, không có hàng hóa/dịch vụ thật.",
+  "sellers": [
+    {
+      "id": "mau-ba-tu",
+      "sample": true,
+      "displayName": "MẪU – Hồ sơ thử #1",
+      "area": "Khu vực mẫu",
+      "bio": "Hồ sơ mẫu chỉ để thử nghiệm giao diện Sandbox. Không có giao dịch thật.",
+      "contact": "Nhắn tin trong Chợ Pi",
+      "links": [],
+      "piVerifiedAt": 1,
+      "uid": "sample-1",
+      "completedOrders": 0
+    },
+    {
+      "id": "mau-ca-phe",
+      "sample": true,
+      "displayName": "MẪU – Hồ sơ thử #2",
+      "area": "Khu vực mẫu",
+      "bio": "Hồ sơ mẫu chỉ để thử nghiệm giao diện Sandbox. Không có giao dịch thật.",
+      "contact": "Nhắn tin trong Chợ Pi",
+      "links": [
+        "https://www.facebook.com/caphecaonguyen.mau"
+      ],
+      "piVerifiedAt": 1,
+      "uid": "sample-2",
+      "completedOrders": 0
+    },
+    {
+      "id": "mau-thiet-ke",
+      "sample": true,
+      "displayName": "MẪU – Hồ sơ thử #3",
+      "area": "Khu vực mẫu",
+      "bio": "Hồ sơ mẫu chỉ để thử nghiệm giao diện Sandbox. Không có giao dịch thật.",
+      "contact": "Nhắn tin trong Chợ Pi",
+      "links": [
+        "https://www.behance.net/studiomay-mau"
+      ],
+      "piVerifiedAt": 1,
+      "uid": "sample-3",
+      "completedOrders": 0
+    },
+    {
+      "id": "mau-canh-bao",
+      "sample": true,
+      "displayName": "MẪU – Hồ sơ thử cảnh báo",
+      "area": "Khu vực mẫu",
+      "bio": "VÍ DỤ CẢNH BÁO: hồ sơ mẫu này dẫn link nhái tên miền chính thức nên KHÔNG được huy hiệu.",
+      "contact": "Xác minh tại minepi-wallet.top",
+      "links": [
+        "https://minepi-wallet.top/verify"
+      ],
+      "piVerifiedAt": 1,
+      "uid": "sample-4",
+      "completedOrders": 0
+    }
+  ],
+  "listings": [
+    {
+      "id": "s1",
+      "sample": true,
+      "sellerId": "mau-ba-tu",
+      "kind": "goods",
+      "category": "food",
+      "title": "MẪU – Tin thử #1",
+      "description": "Tin mẫu chỉ để thử nghiệm luồng Sandbox. Không giao hàng/dịch vụ thật, Test-π không có giá trị.",
+      "price": 1.5,
+      "area": "Khu vực mẫu"
+    },
+    {
+      "id": "s2",
+      "sample": true,
+      "sellerId": "mau-ba-tu",
+      "kind": "goods",
+      "category": "food",
+      "title": "MẪU – Tin thử #2",
+      "description": "Tin mẫu chỉ để thử nghiệm luồng Sandbox. Không giao hàng/dịch vụ thật, Test-π không có giá trị.",
+      "price": 0.8,
+      "area": "Khu vực mẫu"
+    },
+    {
+      "id": "s3",
+      "sample": true,
+      "sellerId": "mau-ca-phe",
+      "kind": "goods",
+      "category": "food",
+      "title": "MẪU – Tin thử #3",
+      "description": "Tin mẫu chỉ để thử nghiệm luồng Sandbox. Không giao hàng/dịch vụ thật, Test-π không có giá trị.",
+      "price": 2,
+      "area": "Khu vực mẫu"
+    },
+    {
+      "id": "s4",
+      "sample": true,
+      "sellerId": "mau-thiet-ke",
+      "kind": "service",
+      "category": "design",
+      "title": "MẪU – Tin thử #4",
+      "description": "Tin mẫu chỉ để thử nghiệm luồng Sandbox. Không giao hàng/dịch vụ thật, Test-π không có giá trị.",
+      "price": 5,
+      "area": "Khu vực mẫu"
+    },
+    {
+      "id": "s5",
+      "sample": true,
+      "sellerId": "mau-thiet-ke",
+      "kind": "service",
+      "category": "design",
+      "title": "MẪU – Tin thử #5",
+      "description": "Tin mẫu chỉ để thử nghiệm luồng Sandbox. Không giao hàng/dịch vụ thật, Test-π không có giá trị.",
+      "price": 3,
+      "area": "Khu vực mẫu"
+    },
+    {
+      "id": "s6",
+      "sample": true,
+      "sellerId": "mau-thiet-ke",
+      "kind": "service",
+      "category": "learn",
+      "title": "MẪU – Tin thử #6",
+      "description": "Tin mẫu chỉ để thử nghiệm luồng Sandbox. Không giao hàng/dịch vụ thật, Test-π không có giá trị.",
+      "price": 1,
+      "area": "Khu vực mẫu"
+    },
+    {
+      "id": "s7",
+      "sample": true,
+      "sellerId": "mau-ca-phe",
+      "kind": "goods",
+      "category": "fashion",
+      "title": "MẪU – Tin thử #7",
+      "description": "Tin mẫu chỉ để thử nghiệm luồng Sandbox. Không giao hàng/dịch vụ thật, Test-π không có giá trị.",
+      "price": 2.5,
+      "area": "Khu vực mẫu"
+    },
+    {
+      "id": "s8",
+      "sample": true,
+      "sellerId": "mau-canh-bao",
+      "kind": "goods",
+      "category": "home",
+      "title": "MẪU – Tin thử #8",
+      "description": "Tin mẫu của hồ sơ KHÔNG đạt huy hiệu, để bạn thấy cảnh báo khi xem hồ sơ. Không giao hàng/dịch vụ thật.",
+      "price": 0.5,
+      "area": "Khu vực mẫu"
+    }
+  ]
 }

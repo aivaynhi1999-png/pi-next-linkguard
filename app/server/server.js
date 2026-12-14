@@ -185,6 +185,14 @@ function createServer() {
       res.writeHead(200, Object.assign({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, SEC_HEADERS));
       return res.end(req.method === 'HEAD' ? undefined : html);
     }
+    // Chợ Pi sandbox terms (static, bilingual), served from src.
+    if ((req.method === 'GET' || req.method === 'HEAD') && (pathname === '/cho/terms' || pathname === '/cho/terms/')) {
+      let html;
+      try { html = fs.readFileSync(path.join(__dirname, '..', 'src', 'cho-terms.html')); }
+      catch (e) { res.writeHead(404, SEC_HEADERS); return res.end('not found'); }
+      res.writeHead(200, Object.assign({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, SEC_HEADERS));
+      return res.end(req.method === 'HEAD' ? undefined : html);
+    }
     if ((req.method === 'GET' || req.method === 'HEAD') && (pathname === '/cho' || pathname === '/cho/')) {
       req.url = '/cho.html'; return serveStatic(req, res);
     }

@@ -62,7 +62,7 @@ test('Chợ Pi at 375px in headless Chrome', { skip: !CHROME && 'Chrome not inst
     const initCfg = await B.evaluate('JSON.stringify(window.__piInit)'); const scopes = await B.evaluate('JSON.stringify(window.__scopes)');
     await t.test('catalog renders sample items, Testnet banner, Pi init sandbox=false + payments scope', () => {
       assert.match(cat, /data-ready="1"/); assert.match(cat, /data-view="catalog"/); clean(cat); noOverflow(cat, 'catalog');
-      assert.match(cat, /TESTNET - chỉ dùng Test-π/); assert.match(cat, /Bánh tráng phơi sương/); assert.match(cat, /1\.5 Test-π/);
+      assert.match(cat, /TESTNET - chỉ dùng Test-π/); assert.match(cat, /MẪU – Tin thử #1/); assert.match(cat, /1\.5 Test-π/);
       assert.ok(((cat.match(/class="item"/g) || []).length) >= 8); assert.match(cat, /class="badge b-sample">MẪU/);
       assert.match(cat, /Đã đăng nhập: nguoimua_test/);
       assert.strictEqual(initCfg, '{"version":"2.0","sandbox":false}'); assert.strictEqual(scopes, '["username","payments"]'); assert.ok(!cat.includes('CLIENT_SIDE_NAME_IGNORED'));
@@ -70,7 +70,7 @@ test('Chợ Pi at 375px in headless Chrome', { skip: !CHROME && 'Chrome not inst
     const item = await dump(base + '#/item/s3', "!!document.getElementById('buy')");
     await t.test('item page: price, seller link, buy button, safety note', () => {
       assert.match(item, /data-view="item"/); clean(item); noOverflow(item, 'item');
-      assert.match(item, /Cà phê Robusta rang mộc/); assert.match(item, /2 Test-π/); assert.match(item, /id="buy"/); assert.match(item, /href="#\/seller\/mau-ca-phe"/);
+      assert.match(item, /MẪU – Tin thử #3/); assert.match(item, /2 Test-π/); assert.match(item, /id="buy"/); assert.match(item, /href="#\/seller\/mau-ca-phe"/);
       assert.match(item, /không bao giờ gửi cụm mật khẩu ví/);
     });
     const bad = await dump(base + '#/seller/mau-canh-bao', "!!document.getElementById('badge')");

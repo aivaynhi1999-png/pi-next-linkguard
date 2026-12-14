@@ -16,13 +16,13 @@ Soạn 14/12/2026 (UTC+7) bởi Xưởng Sản Phẩm Số. Bổ sung cho bản 
 **Chưa có (tính đến 14/12/2026):** form đăng ký, mục trong Developer Console, điều kiện cụ thể, mức thưởng, ngày. → Bản nháp này chỉ để sẵn.
 
 ## 2. Mô tả Chợ Pi (EN, để dán)
-Chợ Pi is a Vietnamese-language marketplace preview inside LinkGuard where local sellers list goods and services priced in Pi. Its core is trust: every seller profile is checked by LinkGuard's anti-phishing engine (look-alike domains, unicode tricks, short links, passphrase bait) and against the community scam-domain list maintained by Pi-authenticated users. Only sellers that pass all checks get the "Verified seller" badge, and the badge is revoked automatically when the community reports a seller's domain. Checkout uses the standard Pi SDK user-to-app flow with server-side approval and completion. The current release runs on Pi Testnet only. It has no currency conversion, no peer-to-peer Pi deals, no fiat prices and no external links.
+Chợ Pi Sandbox is a Vietnamese-language developer sandbox inside LinkGuard for trying the Pi SDK payment flow on Pi Testnet ("Sandbox thử luồng Pi SDK. Không giao dịch hàng hóa/dịch vụ thật"). Test listings are for testing only: nothing real is sold, delivered or provided, and Test-π has no value. Its core is trust: every test profile is checked by LinkGuard's anti-phishing engine (look-alike domains, unicode tricks, short links, passphrase bait) and against the community scam-domain list maintained by Pi-authenticated users. Only sellers that pass all checks get the "Verified test profile" badge, and the badge is revoked automatically when the community reports a profile domain. Checkout uses the standard Pi SDK user-to-app flow with server-side approval and completion. The current release runs on Pi Testnet only. It has no currency conversion, no peer-to-peer Pi deals, no fiat prices and no external links.
 
 ## 3. Hoạt động đủ điều kiện đề xuất (nếu được nhận — Pi Foundation chi thưởng, app không hứa thưởng)
-1. Người bán tạo hồ sơ và **đạt huy hiệu xác minh** (hành động an toàn thật, không phải click rỗng).
-2. Người mua **hoàn tất 1 đơn** trong app (sau khi lên Mainnet).
+1. Người thử tạo hồ sơ thử và **đạt huy hiệu xác minh** (hành động an toàn thật, không phải click rỗng).
+2. Người thử **hoàn tất 1 lượt chạy thử luồng thanh toán** trong app.
 3. Người dùng **báo cáo 1 tên miền lừa đảo** được xác nhận bởi ≥3 người.
-4. Giới thiệu: người bán mời người mua cũ vào gian hàng trong Pi Browser.
+4. Giới thiệu: người thử mời người đã dùng sandbox vào thử trong Pi Browser.
 
 ## 4. KPI dự kiến gửi kèm (mục tiêu, chưa phải kết quả)
 Xem `KPI_AND_STOP_RULES.md`. Số liệu thật lấy từ `GET /api/market/stats` sau deploy.

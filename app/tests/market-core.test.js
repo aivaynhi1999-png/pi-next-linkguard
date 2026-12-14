@@ -21,7 +21,7 @@ test('forbidden strings: fiat quotes, conversion, P2P Pi, exchange promo, bill p
     assert.deepStrictEqual(M.findForbidden(ok), [], ok);
 });
 test('validateListing: good listing passes; links, passphrase bait, bad price/category rejected', () => {
-  const good = { title: 'Cà phê rang mộc', description: 'Rang theo mẻ nhỏ, giao toàn quốc', category: 'food', kind: 'goods', price: 2, area: 'Đắk Lắk' };
+  const good = { title: 'Cà phê rang mộc', description: 'Rang theo mẻ nhỏ, đóng gói kỹ', category: 'food', kind: 'goods', price: 2, area: 'Đắk Lắk' };
   assert.ok(M.validateListing(good, LG).ok);
   assert.ok(M.validateListing(Object.assign({}, good, { description: 'Xem thêm tại https://shop.example.com nhé' }), LG).errors.includes('no_links_in_listing'));
   assert.ok(M.validateListing(Object.assign({}, good, { description: 'Gửi passphrase để nhận hàng nhanh' }), LG).errors.includes('passphrase_bait'));

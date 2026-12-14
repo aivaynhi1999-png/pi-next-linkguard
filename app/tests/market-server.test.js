@@ -56,7 +56,7 @@ test('/cho and /cho/ serve the market page with CSP; config reports Testnet', as
 test('catalog lists sample data, filters by category and search, 404 on unknown ids', async () => {
   let r = await get('/api/market/listings'); assert.strictEqual(r.s, 200); assert.ok(r.j.items.length >= 8); assert.ok(r.j.items.every((i) => i.sample));
   r = await get('/api/market/listings?cat=design'); assert.ok(r.j.items.length >= 2 && r.j.items.every((i) => i.category === 'design'));
-  r = await get('/api/market/listings?q=' + encodeURIComponent('cà phê')); assert.ok(r.j.items.some((i) => i.id === 's3'));
+  r = await get('/api/market/listings?q=' + encodeURIComponent('Tin thử #3')); assert.ok(r.j.items.some((i) => i.id === 's3'));
   assert.strictEqual((await get('/api/market/listings/s1')).j.memo, 'Cho Pi Testnet #s1');
   assert.strictEqual((await get('/api/market/listings/zzz')).s, 404);
   assert.strictEqual((await get('/api/market/sellers/nope-nope')).s, 404);
@@ -75,15 +75,15 @@ test('seller profile: Pi auth required (server-side /v2/me), compliance + LinkGu
 });
 let aliceListing;
 test('listings: need a seller profile, validation + forbidden strings rejected, success is public', async () => {
-  assert.strictEqual((await post('/api/market/listings', { accessToken: 'tok_carol_000003', title: 'Khăn len', description: 'Khăn len đan tay', category: 'fashion', price: 1 })).s, 409);
-  const v = await post('/api/market/listings', { accessToken: 'tok_alice_000001', title: 'Khăn len 50k', description: 'Xem tại https://okx.com/join/abc', category: 'fashion', price: 1 });
+  assert.strictEqual((await post('/api/market/listings', { testOnlyAck: true, accessToken: 'tok_carol_000003', title: 'Khăn len', description: 'Khăn len đan tay', category: 'fashion', price: 1 })).s, 409);
+  const v = await post('/api/market/listings', { testOnlyAck: true, accessToken: 'tok_alice_000001', title: 'Khăn len 50k', description: 'Xem tại https://okx.com/join/abc', category: 'fashion', price: 1 });
   assert.strictEqual(v.s, 422); assert.ok(v.j.details.includes('forbidden:fiat_local')); assert.ok(v.j.details.includes('forbidden:exchange_promo')); assert.ok(v.j.details.includes('no_links_in_listing'));
-  const ok = await post('/api/market/listings', { accessToken: 'tok_alice_000001', title: 'Khăn len đan tay <b>xinh</b>', description: 'Len cotton mềm, dài 1m6', category: 'fashion', kind: 'goods', price: 1.25, area: 'Huế' });
+  const ok = await post('/api/market/listings', { testOnlyAck: true, accessToken: 'tok_alice_000001', title: 'Khăn len đan tay <b>xinh</b>', description: 'Len cotton mềm, dài 1m6', category: 'fashion', kind: 'goods', price: 1.25, area: 'Huế' });
   assert.strictEqual(ok.s, 200); aliceListing = ok.j; assert.strictEqual(ok.j.seller.verified, true); assert.strictEqual(ok.j.memo, 'Cho Pi Testnet #' + ok.j.id);
   const list = await get('/api/market/listings?cat=fashion'); assert.strictEqual(list.j.items[0].id, ok.j.id, 'verified real sellers sorted first');
 });
 test('listings: per-user daily limit (10)', async () => {
-  let last; for (let i = 0; i < 11; i++) last = await post('/api/market/listings', { accessToken: 'tok_alice_000001', title: 'Mẫu số ' + i, description: 'Mô tả đủ dài số ' + i, category: 'home', price: 1 });
+  let last; for (let i = 0; i < 11; i++) last = await post('/api/market/listings', { testOnlyAck: true, accessToken: 'tok_alice_000001', title: 'Mẫu số ' + i, description: 'Mô tả đủ dài số ' + i, category: 'home', price: 1 });
   assert.strictEqual(last.s, 429);
 });
 test('approve: Testnet payment matching listing is approved with the Chợ Pi key', async () => {

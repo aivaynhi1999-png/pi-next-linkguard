@@ -72,7 +72,9 @@ function createMarket(ctx) {
       const key = user.uid + ':' + today();
       if ((DB.perUserDay[key] || 0) >= (ctx.maxListingsPerDay || 10)) throw err(429, 'daily listing limit reached');
       const v = M.validateListing(b, LG);
-      if (!v.ok) throw Object.assign(err(422, 'listing rejected'), { details: v.errors });
+      const errors = v.errors.slice();
+      if (b.testOnlyAck !== true) errors.push('ack_required');   // sandbox rule: the poster must confirm "tin thử, không giao dịch thật" (strict boolean true)
+      if (errors.length) throw Object.assign(err(422, 'listing rejected'), { details: errors });
       DB.perUserDay[key] = (DB.perUserDay[key] || 0) + 1;
       const id = 'l' + (++DB.seq) + '-' + require('node:crypto').randomBytes(3).toString('hex');
       DB.listings[id] = Object.assign({}, v.listing, { id, sellerId: sid, createdAt: Date.now(), sold: 0, active: true });
