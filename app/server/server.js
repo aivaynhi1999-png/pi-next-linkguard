@@ -10,6 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const core = require('../src/core.js');
 const { createMarket } = require('./market.js');
+const { createStore, createCounter, isCountableView } = require('./store.js');
 
 const CFG = {
   port: parseInt(process.env.PORT || '3000', 10),
@@ -35,16 +36,24 @@ const SEC_HEADERS = {
   'Content-Security-Policy': "default-src 'self'; script-src 'self' https://sdk.minepi.com; connect-src 'self' https://*.minepi.com; img-src 'self' data:; style-src 'self'; frame-ancestors https://*.minepi.com https://*.pinet.com 'self'; base-uri 'none'; form-action 'self'"
 };
 
-/* ---------------- storage (tiny JSON file, atomic write) ---------------- */
-function loadReports() {
-  try { return JSON.parse(fs.readFileSync(CFG.dataFile, 'utf8')); } catch (e) { return { domains: {}, perUserDay: {}, payments: {} }; }
+/* ---------------- storage ----------------
+ * Supabase (env SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY, server-side only) or the local JSON file fallback. See server/store.js.
+ * Community-report domains are cached in memory (reportedDomains() is synchronous) and written through on every change. */
+let DB = { domains: {} };
+let REPORTS_STORE = null, MSTORE = null, COUNTER = null, reportsLoaded = false;
+const makeStore = (file) => createStore({ env: process.env, file });
+function reportsStore() { return REPORTS_STORE || (REPORTS_STORE = makeStore(CFG.dataFile)); }
+function marketStore() { return MSTORE || (MSTORE = makeStore(CFG.marketFile)); }
+function counter() { return COUNTER || (COUNTER = createCounter(marketStore())); }
+async function ensureReports() {
+  if (reportsLoaded) return;
+  const rows = await reportsStore().list('domains');
+  DB.domains = {}; rows.forEach((r) => { DB.domains[r.id] = r.data; });
+  reportsLoaded = true;   // only after a successful load, so a database outage can never overwrite stored reports with an empty cache
 }
-let DB = loadReports();
-function saveReports() {
-  fs.mkdirSync(path.dirname(CFG.dataFile), { recursive: true });
-  const tmp = CFG.dataFile + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(DB));
-  fs.renameSync(tmp, CFG.dataFile);
+const userKey = (uid) => require('node:crypto').createHash('sha256').update(String(uid)).digest('hex').slice(0, 16);
+async function recordPayment(id, status) {   // bookkeeping only: a storage hiccup must not undo a payment already processed by Pi
+  try { await reportsStore().put('payments', id, { status, at: Date.now() }); } catch (e) { console.error('storage: payment record failed'); }
 }
 
 /* ---------------- Pi Platform API ---------------- */
@@ -77,7 +86,7 @@ function reportedDomains() {
 let MARKET = null;
 function market() {
   if (!MARKET) MARKET = createMarket({ piApi: (m, p, o) => piApi(m, p, Object.assign({}, o, { apiKey: CFG.choApiKey || undefined })),
-    verifyUser, reportedDomains, dataFile: CFG.marketFile });
+    verifyUser, reportedDomains, store: marketStore(), count: (m) => counter().count(m) });
   return MARKET;
 }
 
@@ -110,13 +119,13 @@ const routes = {
     // Never approve a payment we did not ask for: amount + memo must match our support product exactly.
     if (!p || Number(p.amount) !== CFG.supportAmount || p.memo !== MEMO) throw Object.assign(new Error('payment does not match product'), { status: 409 });
     await piApi('POST', '/v2/payments/' + b.paymentId + '/approve');
-    DB.payments[b.paymentId] = { status: 'approved', at: Date.now() }; saveReports();
+    await recordPayment(b.paymentId, 'approved');
     return { approved: true };
   },
   'POST /api/payments/complete': async (b) => {
     if (!ID_RX.test(String(b.paymentId || '')) || !TXID_RX.test(String(b.txid || ''))) throw Object.assign(new Error('bad paymentId/txid'), { status: 400 });
     await piApi('POST', '/v2/payments/' + b.paymentId + '/complete', { body: { txid: b.txid } });
-    DB.payments[b.paymentId] = { status: 'completed', at: Date.now() }; saveReports();
+    await recordPayment(b.paymentId, 'completed');
     return { completed: true };
   },
   'POST /api/payments/incomplete': async (b) => {
@@ -132,16 +141,15 @@ const routes = {
     const verdict = core.checkLink(String(b.link || ''));
     if (!verdict.host) throw Object.assign(new Error('bad link'), { status: 400 });
     if (verdict.level === 'safe') throw Object.assign(new Error('official domains cannot be reported'), { status: 422 });
-    const key = user.uid + ':' + today();
-    DB.perUserDay[key] = (DB.perUserDay[key] || 0) + 1;
-    if (DB.perUserDay[key] > CFG.maxReportsPerDay) throw Object.assign(new Error('daily report limit reached'), { status: 429 });
+    await ensureReports();
+    if ((await reportsStore().incrQuota('report:' + userKey(user.uid) + ':' + today())) > CFG.maxReportsPerDay) throw Object.assign(new Error('daily report limit reached'), { status: 429 });
     const reg = core.registrable(verdict.host);
     const d = DB.domains[reg] || (DB.domains[reg] = { reporters: [], first: Date.now() });
-    if (d.reporters.indexOf(user.uid) === -1) d.reporters.push(user.uid);
-    saveReports();
+    if (d.reporters.indexOf(user.uid) === -1) { d.reporters.push(user.uid); await reportsStore().put('domains', reg, d); }
     return { domain: reg, reporters: d.reporters.length };
   },
   'GET /api/reports/top': async () => {
+    await ensureReports();
     const list = Object.keys(DB.domains).map((k) => ({ domain: k, reporters: DB.domains[k].reporters.length }))
       .filter((x) => x.reporters >= CFG.minReporters).sort((a, b) => b.reporters - a.reporters).slice(0, 50);
     return { minReporters: CFG.minReporters, domains: list };   // uids are never exposed
@@ -194,15 +202,18 @@ function createServer() {
       return res.end(req.method === 'HEAD' ? undefined : html);
     }
     if ((req.method === 'GET' || req.method === 'HEAD') && (pathname === '/cho' || pathname === '/cho/')) {
+      if (isCountableView(req)) { try { counter().count('cho_view'); } catch (e) { /* counting must never affect the page */ } }   // anonymous daily aggregate: no cookie, no IP, no UA stored
       req.url = '/cho.html'; return serveStatic(req, res);
     }
     if (pathname.indexOf('/api/market/') === 0) {
       try {
         const q = new URLSearchParams(req.url.split('?')[1] || '');
+        await ensureReports();
         const out = await market().handle(req.method, pathname, q, () => readBody(req));
         if (out === undefined) return send(res, 404, { error: 'not found' });
         return send(res, 200, out);
       } catch (e) {
+        if (e.storage) console.error('storage error on market route');   // never log keys or URLs
         return send(res, e.status || 500, Object.assign({ error: e.status ? e.message : 'internal error' }, e.details ? { details: e.details } : {}));
       }
     }
@@ -217,12 +228,14 @@ function createServer() {
       const body = req.method === 'POST' ? await readBody(req) : {};
       send(res, 200, await h(body));
     } catch (e) {
+      if (e.storage) console.error('storage error on route');
       send(res, e.status || 500, { error: e.status ? e.message : 'internal error' });
     }
   });
 }
 
 if (require.main === module) {
-  createServer().listen(CFG.port, CFG.host, () => console.log('LinkGuard on :' + CFG.port + (CFG.apiKey ? '' : ' (PI_API_KEY not set: payments disabled)')));
+  createServer().listen(CFG.port, CFG.host, () => console.log('LinkGuard on :' + CFG.port + (CFG.apiKey ? '' : ' (PI_API_KEY not set: payments disabled)') + ' | storage backend: ' + marketStore().backend));
 }
-module.exports = { createServer, CFG, MEMO, _reset: () => { DB = { domains: {}, perUserDay: {}, payments: {} }; MARKET = null; } };
+module.exports = { createServer, CFG, MEMO, _reset: () => { DB = { domains: {}, payments: {} }; MARKET = null; REPORTS_STORE = null; MSTORE = null; COUNTER = null; reportsLoaded = false; },
+  _counterIdle: () => counter().idle() };

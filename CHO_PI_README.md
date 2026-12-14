@@ -53,3 +53,8 @@ Script: kiểm tra nhánh sạch → lint + test → kiểm tra origin/main chư
 1. Render free: ổ đĩa tạm → `market.json` mất khi redeploy/khởi động lại (dữ liệu mẫu vẫn còn vì nằm trong code).
 2. Mạng của app Pi `6b1e5c0de18138bab346ecd0` (Testnet hay Mainnet) **chưa kiểm chứng được** từ máy chủ. Nếu là Mainnet, mọi thanh toán Chợ Pi sẽ bị khóa Testnet từ chối (an toàn, nhưng không mua thử được) → cần app Testnet riêng (xem báo cáo).
 3. Pi Browser có chấp nhận URL app dạng có đường dẫn (`/cho/`) cho app thứ 2 hay không: **giả định cần kiểm chứng**; phương án dự phòng là service Render thứ 2 từ cùng nhánh.
+
+## Persistent storage (Supabase) and anonymous KPI
+- Env (server-side only, set in Render, never in the repo): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. Both set = Supabase via REST (plain fetch, no dependency); otherwise the local JSON file store is used (dev/tests). The startup log prints only `storage backend: supabase|file`.
+- Schema: run `app/db/supabase_schema.sql` once in the Supabase SQL editor (idempotent; RLS on, no public policies).
+- KPI: `GET /api/market/stats?days=7` returns daily `cho_view` (page views of /cho/) and `listing_new`, UTC days, aggregate only. No cookies, no IP/UA stored; bots, HEAD, health checks and DNT are skipped.

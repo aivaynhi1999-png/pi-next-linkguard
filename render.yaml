@@ -16,3 +16,7 @@ services:
         sync: false
       - key: PI_API_KEY
         sync: false
+      - key: SUPABASE_URL          # Chợ Pi persistent storage (server-side only); absent = local file store
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
