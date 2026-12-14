@@ -37,6 +37,10 @@ test.before(async () => {
     REPORTS_FILE: path.join(tmp, 'reports.json'), MARKET_FILE: path.join(tmp, 'market.json'), MIN_REPORTERS: '2' });
   delete require.cache[require.resolve('../server/server.js')];
   S = require('../server/server.js'); S._reset();
+  // self-contained: build the static site into a temp dir (works from a clean checkout/backup without public/)
+  const out = path.join(tmp, 'public');
+  require('node:child_process').execFileSync('node', [path.join(__dirname, '..', 'scripts', 'build.js')], { env: Object.assign({}, process.env, { OUT_DIR: out }), stdio: 'pipe' });
+  S.CFG.publicDir = out;
   srv = S.createServer(); await new Promise((r) => srv.listen(0, '127.0.0.1', r)); base = 'http://127.0.0.1:' + srv.address().port;
 });
 test.after(() => { srv.close(); mock.close(); delete process.env.CHO_PI_API_KEY; delete process.env.MARKET_FILE; });
