@@ -9,6 +9,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const core = require('../src/core.js');
+const { createMarket } = require('./market.js');
 
 const CFG = {
   port: parseInt(process.env.PORT || '3000', 10),
@@ -19,7 +20,10 @@ const CFG = {
   dataFile: process.env.REPORTS_FILE || path.join(__dirname, '..', 'data', 'reports.json'),
   publicDir: path.join(__dirname, '..', 'public'),
   minReporters: parseInt(process.env.MIN_REPORTERS || '3', 10),
-  maxReportsPerDay: 20
+  maxReportsPerDay: 20,
+  // Chợ Pi (Testnet). Optional separate key for a Testnet-registered Pi app; falls back to PI_API_KEY. Never logged.
+  choApiKey: process.env.CHO_PI_API_KEY || '',
+  marketFile: process.env.MARKET_FILE || path.join(__dirname, '..', 'data', 'market.json')
 };
 const MEMO = 'Support LinkGuard safety checks';
 const ID_RX = /^[A-Za-z0-9_-]{6,128}$/;
@@ -44,12 +48,13 @@ function saveReports() {
 }
 
 /* ---------------- Pi Platform API ---------------- */
-async function piApi(method, p, { bearer, body } = {}) {
+async function piApi(method, p, { bearer, body, apiKey } = {}) {
   const headers = { 'Content-Type': 'application/json' };
+  const key = apiKey || CFG.apiKey;
   if (bearer) headers.Authorization = 'Bearer ' + bearer;
   else {
-    if (!CFG.apiKey) { const e = new Error('server not configured: PI_API_KEY missing'); e.status = 503; throw e; }
-    headers.Authorization = 'Key ' + CFG.apiKey;
+    if (!key) { const e = new Error('server not configured: PI_API_KEY missing'); e.status = 503; throw e; }
+    headers.Authorization = 'Key ' + key;
   }
   const res = await fetch(CFG.apiBase + p, { method, headers, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(15000) });
   const text = await res.text();
@@ -65,6 +70,17 @@ async function verifyUser(accessToken) {
 }
 
 /* ---------------- helpers ---------------- */
+/* ---------------- Chợ Pi (Testnet marketplace) ---------------- */
+function reportedDomains() {
+  return Object.keys(DB.domains).filter((k) => DB.domains[k].reporters.length >= CFG.minReporters);
+}
+let MARKET = null;
+function market() {
+  if (!MARKET) MARKET = createMarket({ piApi: (m, p, o) => piApi(m, p, Object.assign({}, o, { apiKey: CFG.choApiKey || undefined })),
+    verifyUser, reportedDomains, dataFile: CFG.marketFile });
+  return MARKET;
+}
+
 function send(res, status, obj, extra) {
   const body = JSON.stringify(obj);
   res.writeHead(status, Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, SEC_HEADERS, extra || {}));
@@ -105,6 +121,7 @@ const routes = {
   },
   'POST /api/payments/incomplete': async (b) => {
     const p = b.payment || {};
+    if (p.metadata && p.metadata.kind === 'cho-pi') return market().handle('POST', '/api/market/orders/incomplete', null, async () => b); // network lock lives there
     const id = String(p.identifier || ''), txid = p.transaction && String(p.transaction.txid || '');
     if (!ID_RX.test(id)) throw Object.assign(new Error('bad payment'), { status: 400 });
     if (txid && TXID_RX.test(txid)) { await piApi('POST', '/v2/payments/' + id + '/complete', { body: { txid } }); return { completed: true }; }
@@ -168,6 +185,19 @@ function createServer() {
       res.writeHead(200, Object.assign({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' }, SEC_HEADERS));
       return res.end(req.method === 'HEAD' ? undefined : html);
     }
+    if ((req.method === 'GET' || req.method === 'HEAD') && (pathname === '/cho' || pathname === '/cho/')) {
+      req.url = '/cho.html'; return serveStatic(req, res);
+    }
+    if (pathname.indexOf('/api/market/') === 0) {
+      try {
+        const q = new URLSearchParams(req.url.split('?')[1] || '');
+        const out = await market().handle(req.method, pathname, q, () => readBody(req));
+        if (out === undefined) return send(res, 404, { error: 'not found' });
+        return send(res, 200, out);
+      } catch (e) {
+        return send(res, e.status || 500, Object.assign({ error: e.status ? e.message : 'internal error' }, e.details ? { details: e.details } : {}));
+      }
+    }
     if ((req.method === 'GET' || req.method === 'HEAD') && pathname === '/health') {
       res.writeHead(200, Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, SEC_HEADERS));
       return res.end(req.method === 'HEAD' ? undefined : JSON.stringify({ ok: true }));
@@ -187,4 +217,4 @@ function createServer() {
 if (require.main === module) {
   createServer().listen(CFG.port, CFG.host, () => console.log('LinkGuard on :' + CFG.port + (CFG.apiKey ? '' : ' (PI_API_KEY not set: payments disabled)')));
 }
-module.exports = { createServer, CFG, MEMO, _reset: () => { DB = { domains: {}, perUserDay: {}, payments: {} }; } };
+module.exports = { createServer, CFG, MEMO, _reset: () => { DB = { domains: {}, perUserDay: {}, payments: {} }; MARKET = null; } };

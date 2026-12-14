@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="pi-sandbox" content="__SANDBOX__">
+<title>Chợ Pi (Testnet) - hàng hóa & dịch vụ định giá bằng Test-π</title>
+<meta name="description" content="Chợ Pi bản Testnet: người bán Việt Nam đăng hàng hóa, dịch vụ định giá bằng Test-π; huy hiệu người bán đã xác minh dựa trên lớp chống lừa đảo LinkGuard.">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/cho.css">
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+</head>
+<body>
+<header>
+  <h1><a href="#/" class="home" data-i18n="title">Chợ Pi</a></h1>
+  <p class="tag" data-i18n="tagline">Hàng hóa & dịch vụ của người bán Việt, định giá bằng Test-π.</p>
+  <p class="testnet" role="note" data-i18n="testnet">TESTNET - chỉ dùng Test-π để thử nghiệm, không có giá trị tiền tệ.</p>
+  <div class="bar">
+    <button id="lang" type="button" aria-label="Language">EN</button>
+    <button id="signin" type="button" data-i18n="signin">Đăng nhập bằng Pi</button>
+    <a id="sell-link" class="btn" href="#/sell" data-i18n="sellNav">Đăng bán</a>
+    <span id="who" class="who" aria-live="polite"></span>
+  </div>
+</header>
+<main id="view" aria-live="polite"></main>
+<footer>
+  <a href="/" data-i18n="lgLink">Kiểm tra link với LinkGuard</a> · <a href="/privacy" data-i18n="privacy">Quyền riêng tư</a> · <a href="/terms" data-i18n="terms">Điều khoản</a><br>
+  <span data-i18n="disclaimer">Công cụ cộng đồng độc lập, không liên kết với Pi Core Team. Bản thử nghiệm Testnet: không nhận Pi thật, không có chức năng quy đổi tiền tệ.</span>
+</footer>
+<script src="/core.js"></script>
+<script src="/market-core.js"></script>
+<script src="/cho.js"></script>
+</body>
+</html>

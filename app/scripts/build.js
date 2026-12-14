@@ -7,7 +7,7 @@ const sandbox = process.env.PI_SANDBOX === 'true' ? 'true' : 'false';
 const contact = process.env.CONTACT || 'Contact: open an issue on the project repository or message the developer through the app listing.';
 const date = new Date().toISOString().slice(0, 10);
 fs.mkdirSync(OUT, { recursive: true });
-for (const f of ['index.html', 'app.js', 'core.js', 'styles.css', 'privacy.html']) {
+for (const f of ['index.html', 'app.js', 'core.js', 'styles.css', 'privacy.html', 'cho.html', 'cho.js', 'cho.css', 'market-core.js']) {
   let s = fs.readFileSync(path.join(ROOT, 'src', f), 'utf8');
   s = s.replace(/__SANDBOX__/g, sandbox).replace(/__DATE__/g, date).replace(/__CONTACT__/g, contact.replace(/[<>&]/g, ''));
   fs.writeFileSync(path.join(OUT, f), s);
