@@ -53,8 +53,8 @@ test('file backend (no env): /cho views counted for humans only, stats endpoint 
   await S._counterIdle();
   const st = JSON.parse((await get('/api/market/stats?days=3')).t);
   assert.strictEqual(st.days, 3); assert.strictEqual(st.daily.length, 3); assert.strictEqual(st.daily[2].day, day());
-  assert.deepStrictEqual(st.daily.map((d) => d.cho_view), [0, 0, 2]); assert.deepStrictEqual(st.totals, { cho_view: 2, listing_new: 0 });
-  assert.ok(st.daily.every((d) => Object.keys(d).sort().join() === 'cho_view,day,listing_new'), 'aggregate only');
+  assert.deepStrictEqual(st.daily.map((d) => d.cho_view), [0, 0, 2]); assert.deepStrictEqual(st.totals, { cho_view: 2, listing_new: 0, item_view: 0, sell_view: 0, pay_start: 0, order_completed: 0, share_copy: 0 });
+  assert.ok(st.daily.every((d) => Object.keys(d).sort().join() === 'cho_view,day,item_view,listing_new,order_completed,pay_start,sell_view,share_copy'), 'aggregate only');
   assert.strictEqual(JSON.parse((await get('/api/market/stats')).t).days, 7, 'default 7 days');
   assert.strictEqual(JSON.parse((await get('/api/market/stats?days=9999')).t).days, 90, 'clamped'); assert.strictEqual(JSON.parse((await get('/api/market/stats?days=abc')).t).days, 7);
   assert.ok(!JSON.stringify(st).includes('uid') && !('seed' in st));

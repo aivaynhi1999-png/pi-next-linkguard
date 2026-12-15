@@ -14,7 +14,8 @@ const PAY_ID_RX = /^[A-Za-z0-9_-]{6,128}$/;
 const TXID_RX = /^[A-Za-z0-9]{16,128}$/;
 const SLUG_RX = /^[a-z0-9-]{2,64}$/;
 const err = (status, msg) => Object.assign(new Error(msg), { status });
-const METRICS = ['cho_view', 'listing_new'];
+const METRICS = ['cho_view', 'listing_new', 'item_view', 'sell_view', 'pay_start', 'order_completed', 'share_copy'];
+const CLIENT_EVENTS = ['item_view', 'sell_view', 'pay_start', 'share_copy'];   // anonymous funnel events the browser may report (whitelist; nothing personal stored)
 
 function createMarket(ctx) {
   // ctx: { piApi(method, path, opts), verifyUser(token), reportedDomains(), store, count(metric), seedFile, maxListingsPerDay }
@@ -126,6 +127,7 @@ function createMarket(ctx) {
         await store.put('orders', b.paymentId, o);
         const l = await store.get('listings', o.listingId); if (l) { l.sold = (l.sold || 0) + 1; await store.put('listings', o.listingId, l); }
         const s = await store.get('sellers', o.sellerId); if (s) { s.completedOrders = (s.completedOrders || 0) + 1; await store.put('sellers', o.sellerId, s); }
+        countStat('order_completed');
       }
       return { completed: true, network: M.ALLOWED_NETWORK, listingId: o.listingId };
     },
@@ -141,6 +143,12 @@ function createMarket(ctx) {
         return { completed: true };
       }
       return { completed: false };
+    },
+    'POST /api/market/event': async (b) => {
+      const name = String((b && b.name) || '');
+      if (CLIENT_EVENTS.indexOf(name) === -1) throw err(400, 'unknown event');
+      countStat(name);   // daily aggregate only: no cookie, no IP, no user id
+      return { ok: true };
     },
     'GET /api/market/stats': async (b, q) => {
       const [sellers, listings, ordersApproved, ordersCompleted, kpi] = await Promise.all([store.count('sellers'), store.count('listings'), store.count('orders'),

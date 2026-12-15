@@ -4,7 +4,7 @@
 (function () {
   var M = window.ChoPiCore;
   var I18N = {
-    vi: { title: 'Chợ Pi', tagline: 'Sandbox thử luồng Pi SDK. Không giao dịch hàng hóa/dịch vụ thật', testnet: 'TESTNET - chỉ dùng Test-π để thử nghiệm, không có giá trị tiền tệ.',
+    vi: { share: 'Sao chép link tin thử', copied: 'Đã chép link', title: 'Chợ Pi', tagline: 'Sandbox thử luồng Pi SDK. Không giao dịch hàng hóa/dịch vụ thật', testnet: 'TESTNET - chỉ dùng Test-π để thử nghiệm, không có giá trị tiền tệ.',
       signin: 'Đăng nhập bằng Pi', sellNav: 'Đăng tin thử', choTerms: 'Điều khoản Sandbox Chợ Pi', lgLink: 'Kiểm tra link với LinkGuard', privacy: 'Quyền riêng tư', terms: 'Điều khoản',
       disclaimer: 'Công cụ cộng đồng độc lập, không liên kết với Pi Core Team. Sandbox thử luồng Pi SDK trên Testnet: không nhận Pi thật, không giao dịch hàng hóa/dịch vụ thật, không có chức năng quy đổi tiền tệ.',
       search: 'Tìm tin thử, khu vực', all: 'Tất cả', empty: 'Chưa có tin phù hợp.', sample: 'MẪU', verified: 'Đã xác minh', notVerified: 'Chưa xác minh',
@@ -26,7 +26,7 @@
         no_links_in_listing: 'Không chèn link vào tin đăng.', passphrase_bait: 'Nội dung nhắc tới cụm mật khẩu - bị chặn.', name_too_short: 'Tên hồ sơ quá ngắn.', ack_required: 'Bạn cần xác nhận: Tôi hiểu đây là tin thử, không giao dịch thật.',
         'forbidden:fiat_local': 'Chỉ ghi giá bằng Test-π.', 'forbidden:fiat_foreign': 'Chỉ ghi giá bằng Test-π.', 'forbidden:conversion': 'Không có chức năng quy đổi tiền tệ.',
         'forbidden:peer_trading': 'Không giao dịch ngang hàng ngoài ứng dụng.', 'forbidden:exchange_promo': 'Không nhắc/quảng bá sàn.', 'forbidden:bill_proxy': 'Không nhận dịch vụ đóng hóa đơn hộ.' } },
-    en: { title: 'Chợ Pi', tagline: 'Pi SDK flow sandbox. No real goods/services are traded.', testnet: 'TESTNET - Test-π only, for testing; it has no monetary value.',
+    en: { share: 'Copy test listing link', copied: 'Link copied', title: 'Chợ Pi', tagline: 'Pi SDK flow sandbox. No real goods/services are traded.', testnet: 'TESTNET - Test-π only, for testing; it has no monetary value.',
       signin: 'Sign in with Pi', sellNav: 'Post test listing', choTerms: 'Chợ Pi Sandbox terms', lgLink: 'Check links with LinkGuard', privacy: 'Privacy', terms: 'Terms',
       disclaimer: 'Independent community tool, not affiliated with the Pi Core Team. Pi SDK flow sandbox on Testnet: no real Pi, no real goods/services are traded, no currency conversion features.',
       search: 'Search test listings, area', all: 'All', empty: 'No matching listings.', sample: 'SAMPLE', verified: 'Verified', notVerified: 'Not verified',
@@ -61,6 +61,7 @@
     return fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {})
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) { var e = new Error(j.error || r.status); e.details = j.details; throw e; } return j; }); });
   }
+  function track(name) { try { api('/api/market/event', { name: name }).catch(function () {}); } catch (e) { /* metrics never break the page */ } }
   function badgeEl(verified, sample) {
     if (sample) return el('span', 'badge b-sample', T('sample'));
     return el('span', 'badge ' + (verified ? 'b-ok' : 'b-no'), verified ? '✔ ' + T('verified') : T('notVerified'));
@@ -115,7 +116,15 @@
       var b = el('button', 'primary', T('buy')); b.type = 'button'; b.id = 'buy'; c.appendChild(b);
       var r = el('p', 'muted', T('buyNote')); r.id = 'pay-r'; r.setAttribute('aria-live', 'polite'); c.appendChild(r);
       c.appendChild(el('p', 'warn', T('safety')));
-      b.addEventListener('click', function () { buy(it); });
+      b.addEventListener('click', function () { track('pay_start'); buy(it); });
+      var sh = el('button', null, T('share')); sh.type = 'button'; sh.id = 'share'; c.insertBefore(sh, r.nextSibling);
+      sh.addEventListener('click', function () {
+        var link = location.origin + '/cho/#/item/' + it.id;
+        var done = function () { sh.textContent = T('copied'); track('share_copy'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, function () { sh.textContent = link; });
+        else sh.textContent = link;
+      });
+      track('item_view');
       v.appendChild(c);
     }).catch(function (e) { v.appendChild(el('p', 'err', errText(e))); });
   }
@@ -146,6 +155,7 @@
     var i = el(tag || 'input'); i.id = id; Object.keys(attrs || {}).forEach(function (k) { i.setAttribute(k, attrs[k]); }); form.appendChild(i); return i;
   }
   function viewSell(v) {
+    track('sell_view');
     var c = el('section', 'card'); c.id = 'sell'; c.appendChild(el('h2', null, T('sellTitle'))); c.appendChild(el('p', 'warn', T('rules')));
     if (!auth) { c.appendChild(el('p', null, T('signFirst'))); var b = el('button', 'primary', T('signin')); b.type = 'button'; b.addEventListener('click', function () { signIn().then(render); }); c.appendChild(b); v.appendChild(c); return; }
     var f1 = el('form'); f1.appendChild(el('h3', null, T('profile')));
